@@ -1,0 +1,76 @@
+name: Publish a CHEESE package
+description: Submit a package to the public CHEESE registry.
+title: "[PACKAGE] "
+labels: ["package-submission"]
+body:
+  - type: input
+    id: name
+    attributes:
+      label: Package name
+      placeholder: mylib
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: Description
+    validations:
+      required: true
+
+  - type: input
+    id: author
+    attributes:
+      label: Author
+    validations:
+      required: true
+
+  - type: input
+    id: repository
+    attributes:
+      label: Source repository URL
+      placeholder: https://github.com/user/project
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      placeholder: 1.0.0
+    validations:
+      required: true
+
+  - type: input
+    id: url
+    attributes:
+      label: FDF download URL
+      placeholder: https://github.com/user/project/releases/download/v1.0.0/mylib.fdf
+    validations:
+      required: true
+
+  - type: input
+    id: sha256
+    attributes:
+      label: FDF SHA256
+      placeholder: 64 hexadecimal characters
+    validations:
+      required: true
+
+  - type: dropdown
+    id: type
+    attributes:
+      label: Package type
+      options:
+        - source
+        - binary
+    validations:
+      required: true
+
+  - type: input
+    id: platform
+    attributes:
+      label: Platform
+      placeholder: any or android-aarch64
+    validations:
+      required: true

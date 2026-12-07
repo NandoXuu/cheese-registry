@@ -1,0 +1,113 @@
+name: Auto Publish Package
+
+on:
+  issues:
+    types: [opened]
+
+permissions:
+  contents: write
+  issues: write
+
+jobs:
+  publish:
+    if: contains(github.event.issue.labels.*.name, 'package-submission')
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout registry
+        uses: actions/checkout@v4
+
+      - name: Parse and validate submission
+        id: package
+        env:
+          ISSUE_BODY: ${{ github.event.issue.body }}
+        run: |
+          python3 <<'PY'
+          import os, re, json, pathlib, sys
+
+          body = os.environ["ISSUE_BODY"]
+
+          def field(name):
+              pattern = rf"### {re.escape(name)}\s*\n+([^\n]+)"
+              match = re.search(pattern, body)
+              return match.group(1).strip() if match else ""
+
+          data = {
+              "name": field("Package name"),
+              "description": field("Description"),
+              "author": field("Author"),
+              "repository": field("Source repository URL"),
+              "version": field("Version"),
+              "url": field("FDF download URL"),
+              "sha256": field("FDF SHA256"),
+              "type": field("Package type"),
+              "platform": field("Platform")
+          }
+
+          if not re.fullmatch(r"[a-z0-9][a-z0-9._-]*", data["name"]):
+              sys.exit("Invalid package name")
+
+          if not re.fullmatch(r"\d+\.\d+\.\d+(?:[-+][A-Za-z0-9.-]+)?", data["version"]):
+              sys.exit("Invalid version")
+
+          if not data["description"] or not data["author"]:
+              sys.exit("Missing description or author")
+
+          if not re.fullmatch(r"https://github\.com/[^/\s]+/[^/\s]+/?", data["repository"]):
+              sys.exit("Invalid GitHub repository URL")
+
+          if not data["url"].startswith("https://"):
+              sys.exit("Invalid download URL")
+
+          if not re.fullmatch(r"[a-fA-F0-9]{64}", data["sha256"]):
+              sys.exit("Invalid SHA256")
+
+          if data["type"] not in ("source", "binary"):
+              sys.exit("Invalid package type")
+
+          path = pathlib.Path("packages") / f'{data["name"]}.json'
+          path.parent.mkdir(exist_ok=True)
+
+          package = {
+              "name": data["name"],
+              "description": data["description"],
+              "author": data["author"],
+              "repository": data["repository"],
+              "versions": {},
+              "latest": data["version"]
+          }
+
+          if path.exists():
+              package = json.loads(path.read_text())
+
+          if data["version"] in package["versions"]:
+              sys.exit("This version already exists")
+
+          package["versions"][data["version"]] = {
+              "url": data["url"],
+              "sha256": data["sha256"].lower(),
+              "type": data["type"],
+              "platform": data["platform"]
+          }
+
+          package["latest"] = data["version"]
+          path.write_text(json.dumps(package, indent=2) + "\n")
+
+          with open(os.environ["GITHUB_OUTPUT"], "a") as output:
+              output.write(f'name={data["name"]}\n')
+          PY
+
+      - name: Commit package
+        run: |
+          git config user.name "CHEESE Registry Bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add packages/
+          git commit -m "Publish package ${{ steps.package.outputs.name }}"
+          git push
+
+      - name: Close submission
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh issue close "${{ github.event.issue.number }}" \
+            --comment "Package published automatically to the CHEESE Registry."

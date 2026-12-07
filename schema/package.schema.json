@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": ["name", "description", "author", "repository", "versions", "latest"],
+  "properties": {
+    "name": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]*$"
+    },
+    "description": {"type": "string"},
+    "author": {"type": "string"},
+    "repository": {
+      "type": "string",
+      "pattern": "^https://github\\.com/"
+    },
+    "versions": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "type": "object",
+        "required": ["url", "sha256", "type", "platform"],
+        "properties": {
+          "url": {"type": "string", "pattern": "^https://"},
+          "sha256": {"type": "string", "pattern": "^[a-fA-F0-9]{64}$"},
+          "type": {"enum": ["source", "binary"]},
+          "platform": {"type": "string"}
+        }
+      }
+    },
+    "latest": {"type": "string"}
+  }
+}
