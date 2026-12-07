@@ -1,0 +1,15 @@
+{
+  "name": "nexeluaimgui",
+  "description": "Lua bindings for the nEXE ImGui interface.",
+  "author": "NandoXuu",
+  "repository": "https://github.com/NandoXuu/nexeluaimgui",
+  "versions": {
+    "0.1.0": {
+      "url": "https://github.com/NandoXuu/nexeluaimgui/releases/download/v0.1.0/nexeluaimgui-0.1.0.fdf",
+      "sha256": "f08707896add87e559df8af6d801dfc72324c1054afe9c6511b9c255984851d1",
+      "type": "source",
+      "platform": "any"
+    }
+  },
+  "latest": "0.1.0"
+}
