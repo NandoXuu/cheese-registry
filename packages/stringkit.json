@@ -1,0 +1,15 @@
+{
+  "name": "stringkit",
+  "description": "Small text utility source library for nEXE.",
+  "author": "NandoXuu",
+  "repository": "https://github.com/NandoXuu/StringKit",
+  "versions": {
+    "1.0.0": {
+      "url": "https://github.com/NandoXuu/StringKit/releases/download/v1.0.0/stringkit-1.0.0.fdf",
+      "sha256": "20d4bee770f3fdc52d8212c2d59c86ba197f7f7fbc1ceadebb4d4336fe4f62a4",
+      "type": "source",
+      "platform": "any"
+    }
+  },
+  "latest": "1.0.0"
+}
