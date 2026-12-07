@@ -2,7 +2,7 @@ name: Auto Publish Package
 
 on:
   issues:
-    types: [opened]
+    types: [opened, labeled]
 
 permissions:
   contents: write
